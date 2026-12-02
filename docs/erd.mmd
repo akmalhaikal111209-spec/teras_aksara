@@ -1,0 +1,8 @@
+erDiagram
+  CATEGORIES ||--o{ BOOKS : groups
+  BOOKS ||--o{ LOANS : appears_in
+  USERS ||--o{ LOANS : borrows
+  CATEGORIES { int id PK string name UK }
+  BOOKS { int id PK int category_id FK string title string author string isbn string shelf int stock }
+  USERS { int id PK string name string username UK string password string role }
+  LOANS { int id PK int user_id FK int book_id FK date loan_date date due_date date returned_at int fine }

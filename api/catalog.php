@@ -1,0 +1,5 @@
+<?php
+require '../bootstrap.php';require_login();header('Content-Type: application/json; charset=utf-8');
+$term=trim($_GET['q']??'');$search='%'.$term.'%';$category=(int)($_GET['category']??0);$userId=(int)$_SESSION['user']['id'];
+$sql="SELECT b.id,b.title,b.author,b.shelf,b.stock,b.cover_path,b.external_url,(b.digital_path IS NOT NULL AND b.digital_path<>'') AS has_file,c.name AS category,EXISTS(SELECT 1 FROM favorites f WHERE f.user_id=? AND f.book_id=b.id) AS favorited FROM books b JOIN categories c ON c.id=b.category_id WHERE (b.title LIKE ? OR b.author LIKE ? OR c.name LIKE ?)";
+$args=[$userId,$search,$search,$search];if($category){$sql.=' AND c.id=?';$args[]=$category;}if(($_GET['favorites']??'')==='1'){if($_SESSION['user']['role']!=='anggota'){http_response_code(403);exit;} $sql.=' AND EXISTS(SELECT 1 FROM favorites fx WHERE fx.user_id=? AND fx.book_id=b.id)';$args[]=$userId;}$sql.=' ORDER BY b.title LIMIT 120';$q=$pdo->prepare($sql);$q->execute($args);echo json_encode($q->fetchAll(),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
